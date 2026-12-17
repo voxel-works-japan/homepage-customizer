@@ -120,6 +120,25 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--brand);outline-
 .url{flex:1;min-width:0;background:var(--panel);border:1px solid var(--line);border-radius:999px;
   padding:6px 14px;font-size:12.5px;color:var(--sub);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .live{flex:none;font-size:11.5px;font-weight:900;color:#fff;background:#2fa36b;border-radius:999px;padding:4px 10px}
+.fs-btn{flex:none;display:inline-flex;align-items:center;gap:6px;border:1.5px solid var(--line);
+  background:var(--panel);color:var(--ink);border-radius:999px;padding:6px 13px;
+  font-size:12.5px;font-weight:900;min-height:34px;white-space:nowrap}
+.fs-btn:hover{border-color:var(--brand);color:var(--brand-ink)}
+.fs-btn svg{flex:none}
+.frame.is-fullscreen{border:none;border-radius:0;height:100%;overflow-y:auto;overflow-x:hidden;
+  overscroll-behavior:contain;background:var(--panel)}
+.frame.fs-overlay{position:fixed;inset:0;z-index:40;height:100dvh}
+.frame.is-fullscreen .browser-bar{display:none}
+.frame.is-fullscreen .site{min-height:100%}
+body.fs-lock{overflow:hidden}
+.fs-close{display:none}
+.frame.is-fullscreen .fs-close{display:inline-flex;align-items:center;gap:7px;position:fixed;right:14px;z-index:45;
+  bottom:calc(max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)) + 14px);
+  background:rgba(24,20,16,.88);color:#fff;border:1px solid rgba(255,255,255,.35);border-radius:999px;
+  padding:11px 18px;font-size:14px;font-weight:900;box-shadow:0 10px 30px rgba(0,0,0,.35);
+  -webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+.fs-close svg{flex:none}
+@media(max-width:560px){.browser-bar .live{display:none}}
 
 /* ---------- preview site (themed) ---------- */
 .site{
@@ -414,7 +433,15 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--brand);outline-
           <span class="dots"><i></i><i></i><i></i></span>
           <span class="url" id="fakeUrl">https://your-shop.example.jp/</span>
           <span class="live" id="liveBadge">プレビュー</span>
+          <button class="fs-btn" id="fullscreenBtn" type="button" aria-pressed="false">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3H5a2 2 0 0 0-2 2v3"/><path d="M16 3h3a2 2 0 0 1 2 2v3"/><path d="M8 21H5a2 2 0 0 1-2-2v-3"/><path d="M16 21h3a2 2 0 0 0 2-2v-3"/></svg>
+            <span id="fullscreenBtnLabel">全画面で見る</span>
+          </button>
         </div>
+        <button class="fs-close" id="fsCloseBtn" type="button" aria-label="閉じる">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+          <span id="fsCloseLabel">閉じる</span>
+        </button>
 
         <div class="site" id="site" data-mood="cute" data-hero="full" data-header="simple">
           <nav class="site-nav">
@@ -884,7 +911,7 @@ ja:{docTitle:"テーマと配置を選べるホームページ作成カスタマ
   subIndustry:"業種（サンプル内容の切り替え）",subName:"店名を入れてみる",shopNameLabel:"店名",
   sectionsHint:"↑↓ボタンで表示順を変えられます。お問い合わせフォームとFAQも追加できます。",
   langNote:"これは制作するホームページ自体の言語です（上の表示言語切替とは別です）。日本語・英語・中国語・韓国語など多言語対応可能で、日本語以外の言語は1言語につき +¥1,980 です。選んだ言語でプレビューの主要テキストが切り替わります。",
-  random:"おまかせで組み合わせる",reset:"リセット",preview:"プレビュー",
+  random:"おまかせで組み合わせる",reset:"リセット",preview:"プレビュー",fullscreen:"全画面で見る",
   priceLabel:"制作料金の目安（税込）",
   priceNote:"※ 料金はあくまで目安です。最終的なお見積もりは、ご相談内容を確認したうえで確定いたします。カラーテーマ・各所の色の個別変更・文字の変更は無料で、料金は変わりません。",
   consult:"このテーマ・配置・料金目安で相談する",
@@ -929,7 +956,7 @@ en:{docTitle:"Website Customizer — Choose Theme & Layout | voxel_works Sample"
   subIndustry:"Industry (switches sample content)",subName:"Try your shop name",shopNameLabel:"Shop name",
   sectionsHint:"Use the ↑↓ buttons to change the display order. A contact form and FAQ can also be added.",
   langNote:"This is the language of the website we build (separate from the site-language switch above). Multilingual sites are available; each language beyond Japanese adds ¥1,980. The preview's main text switches to the selected language.",
-  random:"Surprise me",reset:"Reset",preview:"Preview",
+  random:"Surprise me",reset:"Reset",preview:"Preview",fullscreen:"View fullscreen",
   priceLabel:"Estimated Price (tax incl.)",
   priceNote:"* Prices are estimates. The final quote is confirmed after reviewing your request. Color themes, individual color changes and typography are free and do not change the price.",
   consult:"Ask about this theme, layout & price",
@@ -974,7 +1001,7 @@ zh:{docTitle:"可选主题与布局的网站制作定制器｜voxel_works 示例
   subIndustry:"业种（切换示例内容）",subName:"试填店名",shopNameLabel:"店名",
   sectionsHint:"可用↑↓按钮改变显示顺序，也可添加咨询表单与FAQ。",
   langNote:"这是所制作网站本身的语言（与上方显示语言切换不同）。支持多语言，日语以外的语言每种 +¥1,980。预览的主要文字会切换为所选语言。",
-  random:"随机组合",reset:"重置",preview:"预览",
+  random:"随机组合",reset:"重置",preview:"预览",fullscreen:"全屏查看",
   priceLabel:"制作费用参考（含税）",
   priceNote:"※ 价格仅供参考，最终报价将在确认需求后确定。颜色主题、各部位单独改色与文字更改均免费，不影响价格。",
   consult:"以此主题・布局・费用参考咨询",
@@ -1019,7 +1046,7 @@ ko:{docTitle:"테마와 배치를 고르는 홈페이지 제작 커스터마이�
   subIndustry:"업종 (샘플 내용 전환)",subName:"매장명 넣어보기",shopNameLabel:"매장명",
   sectionsHint:"↑↓ 버튼으로 표시 순서를 바꿀 수 있습니다. 문의 양식과 FAQ도 추가할 수 있습니다.",
   langNote:"이것은 제작할 홈페이지 자체의 언어입니다(위 표시 언어 전환과는 별개). 다국어 대응이 가능하며 일본어 외 언어는 1개당 +¥1,980입니다. 선택한 언어로 미리보기 주요 텍스트가 바뀝니다.",
-  random:"알아서 조합하기",reset:"리셋",preview:"미리보기",
+  random:"알아서 조합하기",reset:"리셋",preview:"미리보기",fullscreen:"전체 화면으로 보기",
   priceLabel:"제작 요금 예상 (세금 포함)",
   priceNote:"※ 요금은 어디까지나 예상입니다. 최종 견적은 상담 내용을 확인한 뒤 확정합니다. 컬러 테마·각 부분 색상 개별 변경·글자 변경은 무료이며 요금은 바뀌지 않습니다.",
   consult:"이 테마·배치·요금 예상으로 상담하기",
@@ -1586,6 +1613,7 @@ function applyUI(){
    ["consultNameLabel","consultName"],["consultEmailLabel","consultEmail"],["consultMessageLabel","consultMessage"],
    ["siteFaqTitle","siteFaqTitle"],["siteFaqIntro","siteFaqIntro"],["siteFaqConsult","siteFaqCta"]
   ].forEach(function(pair){ el(pair[0]).textContent = u[pair[1]]; });
+  syncFullscreenLabels();
   el("credit").innerHTML = u.credit;
   el("consultName").placeholder = u.consultNamePh;
   el("consultEmail").placeholder = u.consultEmailPh;
@@ -1603,6 +1631,94 @@ function applyUI(){
 document.querySelectorAll("[data-ui-lang]").forEach(function(b){
   b.addEventListener("click", function(){ uiLang = b.dataset.uiLang; applyUI(); });
 });
+
+/* ---- fullscreen preview (Fullscreen API, overlay fallback) ---- */
+var previewFrame = el("preview");
+var fsMode = null; /* "api" | "overlay" | null */
+function fsElement(){ return document.fullscreenElement || document.webkitFullscreenElement || null; }
+function syncFullscreenLabels(){
+  var u = ui(), active = !!fsMode;
+  el("fullscreenBtnLabel").textContent = active ? u.close : u.fullscreen;
+  el("fullscreenBtn").setAttribute("aria-pressed", active ? "true" : "false");
+  el("fsCloseLabel").textContent = u.close;
+  el("fsCloseBtn").setAttribute("aria-label", u.close);
+}
+function setFullscreenUI(active){
+  previewFrame.classList.toggle("is-fullscreen", active);
+  document.body.classList.toggle("fs-lock", active && fsMode === "overlay");
+  /* keep toast/modal reachable inside the fullscreen top layer */
+  if(active){
+    previewFrame.appendChild(el("toast"));
+  }else{
+    if(el("toast").parentNode === previewFrame) document.body.appendChild(el("toast"));
+    if(typeof modalBack !== "undefined" && modalBack.parentNode === previewFrame &&
+       !modalBack.classList.contains("open")) document.body.appendChild(modalBack);
+  }
+  syncFullscreenLabels();
+}
+function enterOverlay(){
+  fsMode = "overlay";
+  previewFrame.classList.add("fs-overlay");
+  setFullscreenUI(true);
+  previewFrame.scrollTop = 0;
+  el("fsCloseBtn").focus({preventScroll:true});
+}
+function exitOverlay(){
+  fsMode = null;
+  previewFrame.classList.remove("fs-overlay");
+  setFullscreenUI(false);
+  el("fullscreenBtn").focus({preventScroll:true});
+}
+function openFullscreenPreview(){
+  if(fsMode) return;
+  var req = previewFrame.requestFullscreen || previewFrame.webkitRequestFullscreen;
+  var enabled = document.fullscreenEnabled;
+  if(enabled === undefined) enabled = document.webkitFullscreenEnabled;
+  if(req && enabled !== false){
+    try{
+      var p = req.call(previewFrame);
+      if(p && p.catch) p.catch(function(){ if(!fsElement() && !fsMode) enterOverlay(); });
+      return; /* success is handled by the fullscreenchange listener */
+    }catch(e){ /* fall through to the overlay */ }
+  }
+  enterOverlay();
+}
+function closeFullscreenPreview(){
+  if(fsMode === "overlay"){ exitOverlay(); return; }
+  if(fsElement()){
+    var exit = document.exitFullscreen || document.webkitExitFullscreen;
+    if(exit){
+      try{
+        var p = exit.call(document);
+        if(p && p.catch) p.catch(function(){});
+      }catch(e){}
+    }
+  }
+}
+function onFullscreenChange(){
+  if(fsElement() === previewFrame){
+    fsMode = "api";
+    setFullscreenUI(true);
+    previewFrame.scrollTop = 0;
+    el("fsCloseBtn").focus({preventScroll:true});
+  }else if(fsMode === "api"){
+    fsMode = null;
+    setFullscreenUI(false);
+    el("fullscreenBtn").focus({preventScroll:true});
+  }
+}
+document.addEventListener("fullscreenchange", onFullscreenChange);
+document.addEventListener("webkitfullscreenchange", onFullscreenChange);
+el("fullscreenBtn").addEventListener("click", function(){
+  if(fsMode) closeFullscreenPreview(); else openFullscreenPreview();
+});
+el("fsCloseBtn").addEventListener("click", closeFullscreenPreview);
+document.addEventListener("keydown", function(e){
+  if(e.key === "Escape" && fsMode === "overlay" && !modalBack.classList.contains("open")){
+    exitOverlay();
+  }
+});
+
 applyUI();
 
 el("shopName").addEventListener("input", render);
@@ -1632,9 +1748,13 @@ var modalBack = el("modalBack");
 function openModal(){
   el("summaryText").textContent = summaryText();
   var st = el("consultStatus"); st.className = "send-status"; st.textContent = "";
+  if(fsMode) previewFrame.appendChild(modalBack); /* render inside fullscreen */
   modalBack.classList.add("open"); el("consultName").focus();
 }
-function closeModal(){ modalBack.classList.remove("open"); }
+function closeModal(){
+  modalBack.classList.remove("open");
+  if(!fsMode && modalBack.parentNode === previewFrame) document.body.appendChild(modalBack);
+}
 el("consultBtn").addEventListener("click", openModal);
 el("siteFaqConsult").addEventListener("click", openModal);
 function showToast(msg){
@@ -1642,7 +1762,7 @@ function showToast(msg){
   setTimeout(function(){ t.classList.remove("show"); }, 2200);
 }
 /* ---- email sending via FormSubmit (no account needed) ---- */
-var FORM_ENDPOINT = "https://formsubmit.co/ajax/voxel.works.japan@gmail.com";
+var FORM_ENDPOINT = "https://formsubmit.co/ajax/ade745d9a603537cf023e6e16dd22f5f";
 function validEmail(v){ return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v); }
 function setStatus(id, kind, msg){
   var st = el(id); st.className = "send-status show " + kind; st.textContent = msg;
