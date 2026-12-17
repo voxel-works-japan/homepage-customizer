@@ -254,8 +254,26 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--brand);outline-
 .modal h3{margin:0 0 10px;font-size:19px}
 .modal p{margin:0 0 14px;font-size:13.5px;line-height:1.85;color:var(--sub)}
 .modal .summary{background:var(--chip);border-radius:14px;padding:14px 16px;font-size:13.5px;line-height:1.9;margin-bottom:16px;white-space:pre-wrap}
-.modal-actions{display:flex;gap:8px}
+.modal-actions{display:flex;flex-wrap:wrap;gap:8px}
 .modal-actions .btn{flex:1}
+.modal-form{display:grid;gap:12px;margin-bottom:16px}
+.modal-form label{display:grid;gap:6px;font-size:13px;font-weight:700}
+.modal-form input,.modal-form textarea{border:1.5px solid var(--line);border-radius:12px;
+  padding:11px 13px;font:inherit;font-size:15px;background:var(--chip);color:var(--ink);width:100%}
+.modal-form textarea{min-height:88px;resize:vertical}
+.btn-send{background:var(--brand);color:#fff;width:100%}
+.modal-actions .btn-send{flex:1 1 100%}
+.btn-send:disabled,.cta:disabled{opacity:.55;cursor:default}
+.send-status{display:none;border-radius:14px;padding:13px 16px;font-size:13.5px;line-height:1.8;font-weight:700;margin-bottom:14px}
+.send-status.show{display:block}
+.send-status.ok{background:#e3f4ea;color:#14532d;border:1.5px solid #7fc79b}
+.send-status.err{background:#fde8e8;color:#7f1d1d;border:1.5px solid #f0a3a3}
+@media(prefers-color-scheme:dark){
+  .send-status.ok{background:#14301f;color:#a7e8c0;border-color:#2c6b45}
+  .send-status.err{background:#3a1717;color:#ffb4b4;border-color:#7a3434}
+}
+.form-box .send-status{margin:14px 0 0}
+.hp{position:absolute!important;left:-9999px!important;width:1px!important;height:1px!important;opacity:0!important;pointer-events:none}
 .btn-copy{background:var(--brand);color:#fff}
 .btn-close{background:var(--chip);color:var(--ink);border:1.5px solid var(--line)}
 .toast{position:fixed;left:50%;bottom:96px;transform:translate(-50%,16px);background:#24211d;color:#fff;
@@ -463,8 +481,10 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--brand);outline-
               <label><span id="formNameLabel">お名前</span><input type="text" id="formName" autocomplete="name"></label>
               <label><span id="formEmailLabel">メールアドレス</span><input type="email" id="formEmail" autocomplete="email"></label>
               <label><span id="formMessageLabel">お問い合わせ内容</span><textarea id="formMessage"></textarea></label>
+              <input class="hp" type="text" id="formHoney" name="_honey" tabindex="-1" autocomplete="off" aria-hidden="true">
               <button class="cta" type="button" id="formSubmitBtn">送信する</button>
-              <p class="form-note" id="formNote">※ サンプルのため、実際に送信はされません。</p>
+              <div class="send-status" id="formStatus" role="status" aria-live="polite"></div>
+              <p class="form-note" id="formNote">※ これはサンプルフォームです。送信すると制作者（voxel_works）宛にメールが届きます。</p>
             </div>
           </section>
 
@@ -491,7 +511,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--brand);outline-
       <div class="consult-row">
         <button class="consult" id="consultBtn" type="button">このデザイン・料金目安で相談する</button>
       </div>
-      <p class="note" id="sampleNote">※ これは voxel_works の自主制作サンプルです。表示されている店舗・メニュー・価格はすべて架空のもので、実際の予約や送信は行われません。気に入った組み合わせは、相談文としてコピーできます。</p>
+      <p class="note" id="sampleNote">※ これは voxel_works の自主制作サンプルです。表示されている店舗・メニュー・価格はすべて架空のものです。相談フォームから送信すると、制作者（voxel_works）宛にメールが届きます。気に入った組み合わせは、相談文としてコピーもできます。</p>
     </div>
   </div>
 
@@ -513,9 +533,17 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--brand);outline-
 <div class="modal-back" id="modalBack" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
   <div class="modal">
     <h3 id="modalTitle">このデザイン・料金目安で相談</h3>
-    <p id="modalText">これは制作サンプルのため、ここから実際に送信はされません。下の相談文をコピーして、クラウドワークスのメッセージなどに貼り付けて使えます。</p>
+    <p id="modalText">お名前と返信先メールアドレスを入れて送信すると、選んだテーマ・配置・料金目安と一緒に制作者（voxel_works）宛にメールが届きます。相談文をコピーしてクラウドワークスのメッセージなどに貼ることもできます。</p>
     <div class="summary" id="summaryText"></div>
+    <div class="modal-form">
+      <label><span id="consultNameLabel">お名前</span><input type="text" id="consultName" autocomplete="name" placeholder="例：山田 太郎"></label>
+      <label><span id="consultEmailLabel">返信先メールアドレス</span><input type="email" id="consultEmail" autocomplete="email" placeholder="例：you@example.com"></label>
+      <label><span id="consultMessageLabel">相談内容（任意）</span><textarea id="consultMessage" placeholder="作りたいホームページの内容や、気になる点をご記入ください"></textarea></label>
+      <input class="hp" type="text" id="consultHoney" name="_honey" tabindex="-1" autocomplete="off" aria-hidden="true">
+    </div>
+    <div class="send-status" id="consultStatus" role="status" aria-live="polite"></div>
     <div class="modal-actions">
+      <button class="btn btn-send" id="sendBtn" type="button">この内容でメール送信する</button>
       <button class="btn btn-copy" id="copyBtn" type="button">相談文をコピー</button>
       <button class="btn btn-close" id="closeBtn" type="button">閉じる</button>
     </div>
@@ -860,12 +888,19 @@ ja:{docTitle:"テーマと配置を選べるホームページ作成カスタマ
   priceLabel:"制作料金の目安（税込）",
   priceNote:"※ 料金はあくまで目安です。最終的なお見積もりは、ご相談内容を確認したうえで確定いたします。カラーテーマ・各所の色の個別変更・文字の変更は無料で、料金は変わりません。",
   consult:"このテーマ・配置・料金目安で相談する",
-  note:"※ これは voxel_works の自主制作サンプルです。表示されている店舗・メニュー・価格はすべて架空のもので、実際の予約や送信は行われません。気に入ったテーマと配置は、相談文としてコピーできます。",
+  note:"※ これは voxel_works の自主制作サンプルです。表示されている店舗・メニュー・価格はすべて架空のものです。相談フォームから送信すると制作者（voxel_works）宛にメールが届きます。気に入ったテーマと配置は、相談文としてコピーもできます。",
   credit:"制作：voxel_works ／ ホームページ・LP制作、Instagram投稿画像制作に対応しています。<br>このページ自体も、テーマと配置をボタンで変えられる制作サンプルです。",
   mobilePreview:"プレビューへ",
   modalTitle:"このテーマ・配置で相談",
-  modalText:"これは制作サンプルのため、ここから実際に送信はされません。下の相談文をコピーして、クラウドワークスのメッセージなどに貼り付けて使えます。",
+  modalText:"お名前と返信先メールアドレスを入れて送信すると、選んだテーマ・配置・料金目安と一緒に制作者（voxel_works）宛にメールが届きます。相談文をコピーしてクラウドワークスのメッセージなどに貼ることもできます。",
   copy:"相談文をコピー",close:"閉じる",copied:"コピーしました",
+  consultName:"お名前",consultEmail:"返信先メールアドレス",consultMessage:"相談内容（任意）",
+  consultNamePh:"例：山田 太郎",consultEmailPh:"例：you@example.com",
+  consultMessagePh:"作りたいホームページの内容や、気になる点をご記入ください",
+  sendConsult:"この内容でメール送信する",sending:"送信中…",
+  sentOk:"送信しました。ありがとうございます。内容を確認して、返信先メールアドレスへご連絡いたします。",
+  sentErr:"送信できませんでした。通信環境を確認して、もう一度お試しください。相談文をコピーして送ることもできます。",
+  fillRequired:"お名前と返信先メールアドレスを入力してください。",invalidEmail:"メールアドレスの形式を確認してください。",
   baseFrom:"基本 {p}〜",noExtra:"追加料金なし",included:"基本料金に含む",taxIncl:"税込",
   selectedTheme:"選んだテーマ",layoutLine:"配置",shownSections:"表示セクション",prodLangs:"対応言語",estimate:"制作料金の目安",
   none:"なし",off:"OFF",moveUp:"上へ移動",moveDown:"下へ移動",
@@ -873,7 +908,7 @@ ja:{docTitle:"テーマと配置を選べるホームページ作成カスタマ
   headerFee:"ヘッダー：{x}",menuLayoutFee:"メニューの並び：{x}",sectionFee:"セクション追加：{x}",
   langFee:"対応言語：{x}",extraLangs:"（追加{n}言語 × {p}）",
   siteFaqTitle:"料金・制作についてのよくある質問",
-  siteFaqIntro:"気になることがあれば、下のボタンから相談文をコピーして送れます。回答は一般的な目安です。",
+  siteFaqIntro:"気になることがあれば、下のボタンからそのままメールで相談できます。回答は一般的な目安です。",
   siteFaqCta:"質問・相談する",
   siteFaqs:[["納期はどれくらいですか？","内容にもよりますが、掲載内容がそろっていれば1〜2週間程度が目安です。お急ぎの場合はご相談ください。"],
     ["修正は何回までできますか？","目安として、デザイン確定前後で2〜3回程度の調整を想定しています。大きな方向転換の場合は、追加費用がかかることもありますので事前にご相談ください。"],
@@ -898,12 +933,19 @@ en:{docTitle:"Website Customizer — Choose Theme & Layout | voxel_works Sample"
   priceLabel:"Estimated Price (tax incl.)",
   priceNote:"* Prices are estimates. The final quote is confirmed after reviewing your request. Color themes, individual color changes and typography are free and do not change the price.",
   consult:"Ask about this theme, layout & price",
-  note:"* This is a self-made sample by voxel_works. All shops, menus and prices shown are fictional; no real reservations or submissions are made. Copy your chosen theme and layout as an inquiry message.",
+  note:"* This is a self-made sample by voxel_works. All shops, menus and prices shown are fictional. Sending the inquiry form emails the creator (voxel_works); you can also copy your chosen theme and layout as a message.",
   credit:"By voxel_works — websites, landing pages and Instagram post designs.<br>This page itself is a sample where theme and layout change with buttons.",
   mobilePreview:"Go to preview",
   modalTitle:"Ask about this theme & layout",
-  modalText:"This is a sample, so nothing is actually sent from here. Copy the inquiry below and paste it into a CrowdWorks message or similar.",
+  modalText:"Enter your name and reply-to email and send — your chosen theme, layout and price estimate will be emailed to the creator (voxel_works). You can also copy the inquiry and paste it into a CrowdWorks message.",
   copy:"Copy inquiry",close:"Close",copied:"Copied",
+  consultName:"Your name",consultEmail:"Reply-to email",consultMessage:"Message (optional)",
+  consultNamePh:"e.g. Taro Yamada",consultEmailPh:"e.g. you@example.com",
+  consultMessagePh:"Tell us about the website you want or anything you are unsure about",
+  sendConsult:"Send by email",sending:"Sending…",
+  sentOk:"Sent. Thank you — we will review it and reply to your email address.",
+  sentErr:"Could not send. Please check your connection and try again, or copy the inquiry and send it another way.",
+  fillRequired:"Please enter your name and reply-to email.",invalidEmail:"Please check the email address format.",
   baseFrom:"Base {p}〜",noExtra:"No extra fee",included:"Included in base",taxIncl:"tax incl.",
   selectedTheme:"Selected theme",layoutLine:"Layout",shownSections:"Sections shown",prodLangs:"Website languages",estimate:"Estimated price",
   none:"None",off:"OFF",moveUp:"Move up",moveDown:"Move down",
@@ -911,7 +953,7 @@ en:{docTitle:"Website Customizer — Choose Theme & Layout | voxel_works Sample"
   headerFee:"Header: {x}",menuLayoutFee:"Menu layout: {x}",sectionFee:"Section: {x}",
   langFee:"Website languages: {x}",extraLangs:" ({n} extra × {p})",
   siteFaqTitle:"FAQ about Pricing & Production",
-  siteFaqIntro:"If anything is unclear, copy an inquiry with the button below. Answers are general guidelines.",
+  siteFaqIntro:"If anything is unclear, send an inquiry by email with the button below. Answers are general guidelines.",
   siteFaqCta:"Ask a question",
   siteFaqs:[["How long does it take?","It depends on the content, but roughly 1–2 weeks once materials are ready. Please ask if you are in a hurry."],
     ["How many revisions are included?","As a guideline, about 2–3 rounds of adjustments around design confirmation. Major direction changes may cost extra, so please consult in advance."],
@@ -936,12 +978,19 @@ zh:{docTitle:"可选主题与布局的网站制作定制器｜voxel_works 示例
   priceLabel:"制作费用参考（含税）",
   priceNote:"※ 价格仅供参考，最终报价将在确认需求后确定。颜色主题、各部位单独改色与文字更改均免费，不影响价格。",
   consult:"以此主题・布局・费用参考咨询",
-  note:"※ 这是 voxel_works 的自主制作示例。所示店铺、菜单与价格均为虚构，不会实际预约或发送。可将选好的主题与布局复制为咨询文。",
+  note:"※ 这是 voxel_works 的自主制作示例。所示店铺、菜单与价格均为虚构。通过咨询表单发送会邮件至制作者（voxel_works），也可将选好的主题与布局复制为咨询文。",
   credit:"制作：voxel_works／承接网站、落地页与 Instagram 帖子图片制作。<br>本页本身也是可用按钮改变主题与布局的制作示例。",
   mobilePreview:"前往预览",
   modalTitle:"以此主题・布局咨询",
-  modalText:"这是制作示例，不会从这里实际发送。请复制下方咨询文，粘贴到 CrowdWorks 消息等处使用。",
+  modalText:"填写姓名和回复邮箱后发送，所选主题・布局・费用参考将一并通过邮件发送给制作者（voxel_works）。也可以复制咨询文粘贴到 CrowdWorks 消息等处。",
   copy:"复制咨询文",close:"关闭",copied:"已复制",
+  consultName:"姓名",consultEmail:"回复邮箱",consultMessage:"咨询内容（选填）",
+  consultNamePh:"例：山田 太郎",consultEmailPh:"例：you@example.com",
+  consultMessagePh:"请填写想制作的网站内容或在意的问题",
+  sendConsult:"通过邮件发送",sending:"发送中…",
+  sentOk:"已发送。谢谢您，我们确认内容后将回复到您的邮箱。",
+  sentErr:"发送失败。请检查网络后重试，也可以复制咨询文通过其他方式发送。",
+  fillRequired:"请填写姓名和回复邮箱。",invalidEmail:"请确认邮箱格式。",
   baseFrom:"基本 {p}〜",noExtra:"无额外费用",included:"包含在基本费用中",taxIncl:"含税",
   selectedTheme:"所选主题",layoutLine:"布局",shownSections:"显示板块",prodLangs:"对应语言",estimate:"制作费用参考",
   none:"无",off:"OFF",moveUp:"上移",moveDown:"下移",
@@ -949,7 +998,7 @@ zh:{docTitle:"可选主题与布局的网站制作定制器｜voxel_works 示例
   headerFee:"页眉：{x}",menuLayoutFee:"菜单排列：{x}",sectionFee:"板块：{x}",
   langFee:"对应语言：{x}",extraLangs:"（另加{n}种语言 × {p}）",
   siteFaqTitle:"关于费用与制作的常见问题",
-  siteFaqIntro:"如有疑问，可用下方按钮复制咨询文发送。回答为一般参考。",
+  siteFaqIntro:"如有疑问，可用下方按钮直接通过邮件咨询。回答为一般参考。",
   siteFaqCta:"提问・咨询",
   siteFaqs:[["工期需要多久？","视内容而定，素材齐全时大致为1〜2周。如需加急请咨询。"],
     ["可以修改几次？","参考为设计确认前后约2〜3次调整。如大幅改变方向，可能产生额外费用，请事先咨询。"],
@@ -974,12 +1023,19 @@ ko:{docTitle:"테마와 배치를 고르는 홈페이지 제작 커스터마이�
   priceLabel:"제작 요금 예상 (세금 포함)",
   priceNote:"※ 요금은 어디까지나 예상입니다. 최종 견적은 상담 내용을 확인한 뒤 확정합니다. 컬러 테마·각 부분 색상 개별 변경·글자 변경은 무료이며 요금은 바뀌지 않습니다.",
   consult:"이 테마·배치·요금 예상으로 상담하기",
-  note:"※ 이것은 voxel_works의 자주 제작 샘플입니다. 표시된 매장·메뉴·가격은 모두 가상의 것으로 실제 예약이나 전송은 이루어지지 않습니다. 마음에 든 테마와 배치는 상담문으로 복사할 수 있습니다.",
+  note:"※ 이것은 voxel_works의 자주 제작 샘플입니다. 표시된 매장·메뉴·가격은 모두 가상의 것입니다. 상담 양식으로 전송하면 제작자(voxel_works)에게 메일이 도착하며, 마음에 든 테마와 배치는 상담문으로 복사할 수도 있습니다.",
   credit:"제작: voxel_works / 홈페이지·LP 제작, Instagram 게시 이미지 제작에 대응합니다.<br>이 페이지 자체도 버튼으로 테마와 배치를 바꿀 수 있는 제작 샘플입니다.",
   mobilePreview:"미리보기로",
   modalTitle:"이 테마·배치로 상담",
-  modalText:"제작 샘플이므로 여기서 실제로 전송되지는 않습니다. 아래 상담문을 복사해 크라우드웍스 메시지 등에 붙여넣어 사용하세요.",
+  modalText:"이름과 답장받을 이메일을 입력해 전송하면 선택한 테마·배치·요금 예상과 함께 제작자(voxel_works)에게 메일이 도착합니다. 상담문을 복사해 크라우드웍스 메시지 등에 붙여넣을 수도 있습니다.",
   copy:"상담문 복사",close:"닫기",copied:"복사했습니다",
+  consultName:"이름",consultEmail:"답장받을 이메일",consultMessage:"상담 내용 (선택)",
+  consultNamePh:"예: 야마다 타로",consultEmailPh:"예: you@example.com",
+  consultMessagePh:"만들고 싶은 홈페이지 내용이나 궁금한 점을 적어 주세요",
+  sendConsult:"이 내용으로 메일 전송",sending:"전송 중…",
+  sentOk:"전송했습니다. 감사합니다. 내용을 확인한 뒤 입력하신 이메일로 연락드리겠습니다.",
+  sentErr:"전송하지 못했습니다. 통신 환경을 확인하고 다시 시도해 주세요. 상담문을 복사해 보낼 수도 있습니다.",
+  fillRequired:"이름과 답장받을 이메일을 입력해 주세요.",invalidEmail:"이메일 형식을 확인해 주세요.",
   baseFrom:"기본 {p}〜",noExtra:"추가 요금 없음",included:"기본 요금에 포함",taxIncl:"세금 포함",
   selectedTheme:"선택한 테마",layoutLine:"배치",shownSections:"표시 섹션",prodLangs:"대응 언어",estimate:"제작 요금 예상",
   none:"없음",off:"OFF",moveUp:"위로 이동",moveDown:"아래로 이동",
@@ -987,7 +1043,7 @@ ko:{docTitle:"테마와 배치를 고르는 홈페이지 제작 커스터마이�
   headerFee:"헤더: {x}",menuLayoutFee:"메뉴 배열: {x}",sectionFee:"섹션 추가: {x}",
   langFee:"대응 언어: {x}",extraLangs:" (추가 {n}개 언어 × {p})",
   siteFaqTitle:"요금·제작에 관한 자주 묻는 질문",
-  siteFaqIntro:"궁금한 점이 있으면 아래 버튼으로 상담문을 복사해 보낼 수 있습니다. 답변은 일반적인 기준입니다.",
+  siteFaqIntro:"궁금한 점이 있으면 아래 버튼으로 바로 메일 상담할 수 있습니다. 답변은 일반적인 기준입니다.",
   siteFaqCta:"질문·상담하기",
   siteFaqs:[["납기는 얼마나 걸리나요?","내용에 따라 다르지만 소재가 준비되어 있으면 1~2주 정도가 기준입니다. 급하신 경우 상담해 주세요."],
     ["수정은 몇 회까지 가능한가요?","기준으로 디자인 확정 전후 2~3회 정도의 조정을 상정합니다. 큰 방향 전환의 경우 추가 비용이 들 수 있으니 사전에 상담해 주세요."],
@@ -1001,19 +1057,19 @@ ko:{docTitle:"테마와 배치를 고르는 홈페이지 제작 커스터마이�
 };
 
 var PREVIEW_EXTRA = {
-ja:{tax:"税込",formTitle:"お問い合わせフォーム",formName:"お名前",formEmail:"メールアドレス",formMessage:"お問い合わせ内容",formSubmit:"送信する",formNote:"※ サンプルのため、実際に送信はされません。",faqTitle:"よくある質問",
+ja:{tax:"税込",formTitle:"お問い合わせフォーム",formName:"お名前",formEmail:"メールアドレス",formMessage:"お問い合わせ内容",formSubmit:"送信する",formNote:"※ これはサンプルフォームです。送信すると制作者（voxel_works）宛にメールが届きます。",formSending:"送信中…",formSentOk:"送信しました。ありがとうございます。",formSentErr:"送信できませんでした。通信環境を確認して、もう一度お試しください。",formFill:"お名前・メールアドレス・お問い合わせ内容を入力してください。",formInvalidEmail:"メールアドレスの形式を確認してください。",faqTitle:"よくある質問",
   faqs:[["予約・相談は必要ですか？","空き状況によりますが、事前にご予約・ご相談いただくとスムーズです。お電話やフォームからお気軽にどうぞ。"],
         ["支払い方法を教えてください。","現金のほか、各種キャッシュレス決済に対応しています。詳しくは店舗までお問い合わせください。"],
         ["駐車場はありますか？","近隣に提携駐車場がございます。アクセス欄の住所をもとにお越しください。"]]},
-en:{tax:"tax incl.",formTitle:"Contact Form",formName:"Name",formEmail:"Email",formMessage:"Message",formSubmit:"Send",formNote:"* This is a sample; nothing is actually sent.",faqTitle:"FAQ",
+en:{tax:"tax incl.",formTitle:"Contact Form",formName:"Name",formEmail:"Email",formMessage:"Message",formSubmit:"Send",formNote:"* This is a sample form. Sending it emails the creator (voxel_works).",formSending:"Sending…",formSentOk:"Sent. Thank you.",formSentErr:"Could not send. Please check your connection and try again.",formFill:"Please enter your name, email and message.",formInvalidEmail:"Please check the email address format.",faqTitle:"FAQ",
   faqs:[["Do I need a reservation or consultation?","It depends on availability, but booking or asking in advance makes things smoother. Feel free to call or use the form."],
         ["What payment methods do you accept?","Cash and various cashless payments are accepted. Please ask the shop for details."],
         ["Is parking available?","There is a partner parking lot nearby. Please use the address in the access section."]]},
-zh:{tax:"含税",formTitle:"咨询表单",formName:"姓名",formEmail:"邮箱",formMessage:"咨询内容",formSubmit:"发送",formNote:"※ 这是示例，不会实际发送。",faqTitle:"常见问题",
+zh:{tax:"含税",formTitle:"咨询表单",formName:"姓名",formEmail:"邮箱",formMessage:"咨询内容",formSubmit:"发送",formNote:"※ 这是示例表单，发送后将邮件至制作者（voxel_works）。",formSending:"发送中…",formSentOk:"已发送。谢谢您。",formSentErr:"发送失败。请检查网络后重试。",formFill:"请填写姓名、邮箱和咨询内容。",formInvalidEmail:"请确认邮箱格式。",faqTitle:"常见问题",
   faqs:[["需要预约或咨询吗？","视空位情况而定，提前预约或咨询会更顺利。欢迎电话或通过表单联系。"],
         ["请告知付款方式。","除现金外，也支持各种无现金支付。详情请咨询店铺。"],
         ["有停车场吗？","附近有合作停车场，请按交通指南中的地址前往。"]]},
-ko:{tax:"세금 포함",formTitle:"문의 양식",formName:"이름",formEmail:"이메일",formMessage:"문의 내용",formSubmit:"보내기",formNote:"※ 샘플이므로 실제로 전송되지 않습니다.",faqTitle:"자주 묻는 질문",
+ko:{tax:"세금 포함",formTitle:"문의 양식",formName:"이름",formEmail:"이메일",formMessage:"문의 내용",formSubmit:"보내기",formNote:"※ 샘플 양식입니다. 전송하면 제작자(voxel_works)에게 메일이 도착합니다.",formSending:"전송 중…",formSentOk:"전송했습니다. 감사합니다.",formSentErr:"전송하지 못했습니다. 통신 환경을 확인하고 다시 시도해 주세요.",formFill:"이름·이메일·문의 내용을 입력해 주세요.",formInvalidEmail:"이메일 형식을 확인해 주세요.",faqTitle:"자주 묻는 질문",
   faqs:[["예약·상담이 필요한가요?","빈자리에 따라 다르지만 미리 예약·상담하시면 원활합니다. 전화나 양식으로 편하게 문의해 주세요."],
         ["결제 방법을 알려주세요.","현금 외에 각종 캐시리스 결제에 대응합니다. 자세한 내용은 매장에 문의해 주세요."],
         ["주차장이 있나요?","근처에 제휴 주차장이 있습니다. 오시는 길의 주소를 참고해 방문해 주세요."]]}
@@ -1526,10 +1582,14 @@ function applyUI(){
    ["sectionsHint","sectionsHint"],["langNote","langNote"],["randomBtn","random"],["resetBtn","reset"],
    ["liveBadge","preview"],["priceLabel","priceLabel"],["priceNote","priceNote"],["consultBtn","consult"],
    ["sampleNote","note"],["mobilePreviewLink","mobilePreview"],["modalTitle","modalTitle"],
-   ["modalText","modalText"],["copyBtn","copy"],["closeBtn","close"],
+   ["modalText","modalText"],["copyBtn","copy"],["closeBtn","close"],["sendBtn","sendConsult"],
+   ["consultNameLabel","consultName"],["consultEmailLabel","consultEmail"],["consultMessageLabel","consultMessage"],
    ["siteFaqTitle","siteFaqTitle"],["siteFaqIntro","siteFaqIntro"],["siteFaqConsult","siteFaqCta"]
   ].forEach(function(pair){ el(pair[0]).textContent = u[pair[1]]; });
   el("credit").innerHTML = u.credit;
+  el("consultName").placeholder = u.consultNamePh;
+  el("consultEmail").placeholder = u.consultEmailPh;
+  el("consultMessage").placeholder = u.consultMessagePh;
   el("shopName").setAttribute("aria-label", u.shopNameLabel);
   el("siteFaqList").innerHTML = u.siteFaqs.map(function(q){
     return '<details><summary>'+esc(q[0])+'</summary><p>'+esc(q[1])+'</p></details>';
@@ -1569,7 +1629,11 @@ el("resetBtn").addEventListener("click", function(){
 
 /* modal */
 var modalBack = el("modalBack");
-function openModal(){ el("summaryText").textContent = summaryText(); modalBack.classList.add("open"); el("copyBtn").focus(); }
+function openModal(){
+  el("summaryText").textContent = summaryText();
+  var st = el("consultStatus"); st.className = "send-status"; st.textContent = "";
+  modalBack.classList.add("open"); el("consultName").focus();
+}
 function closeModal(){ modalBack.classList.remove("open"); }
 el("consultBtn").addEventListener("click", openModal);
 el("siteFaqConsult").addEventListener("click", openModal);
@@ -1577,8 +1641,74 @@ function showToast(msg){
   var t = el("toast"); t.textContent = msg; t.classList.add("show");
   setTimeout(function(){ t.classList.remove("show"); }, 2200);
 }
+/* ---- email sending via FormSubmit (no account needed) ---- */
+var FORM_ENDPOINT = "https://formsubmit.co/ajax/voxel.works.japan@gmail.com";
+function validEmail(v){ return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v); }
+function setStatus(id, kind, msg){
+  var st = el(id); st.className = "send-status show " + kind; st.textContent = msg;
+}
+function sendMail(payload){
+  return fetch(FORM_ENDPOINT, {
+    method:"POST",
+    headers:{"Content-Type":"application/json","Accept":"application/json"},
+    body:JSON.stringify(payload)
+  }).then(function(res){
+    if(!res.ok) throw new Error("send failed");
+    return res.json().catch(function(){ return {}; });
+  });
+}
+
+el("sendBtn").addEventListener("click", function(){
+  var u = ui();
+  var name = el("consultName").value.trim();
+  var email = el("consultEmail").value.trim();
+  var message = el("consultMessage").value.trim();
+  if(el("consultHoney").value){ setStatus("consultStatus","ok",u.sentOk); return; }
+  if(!name || !email){ setStatus("consultStatus","err",u.fillRequired); return; }
+  if(!validEmail(email)){ setStatus("consultStatus","err",u.invalidEmail); return; }
+  var btn = el("sendBtn"), label = btn.textContent;
+  btn.disabled = true; btn.textContent = u.sending;
+  sendMail({
+    name:name, email:email,
+    message:(message ? message + "\n\n" : "") + "----- 選んだデザイン・料金目安 -----\n" + summaryText(),
+    _subject:"ホームページ制作の相談（カスタマイザーから）",
+    _captcha:"false", _template:"table", _honey:el("consultHoney").value
+  }).then(function(){
+    setStatus("consultStatus","ok",u.sentOk);
+    el("consultMessage").value = "";
+    showToast(u.sentOk);
+  }).catch(function(){
+    setStatus("consultStatus","err",u.sentErr);
+  }).then(function(){
+    btn.disabled = false; btn.textContent = label;
+  });
+});
+
 el("formSubmitBtn").addEventListener("click", function(){
-  showToast((PREVIEW_EXTRA[state.previewLang] || PREVIEW_EXTRA.ja).formNote);
+  var px = PREVIEW_EXTRA[state.previewLang] || PREVIEW_EXTRA.ja;
+  var name = el("formName").value.trim();
+  var email = el("formEmail").value.trim();
+  var message = el("formMessage").value.trim();
+  if(el("formHoney").value){ setStatus("formStatus","ok",px.formSentOk); return; }
+  if(!name || !email || !message){ setStatus("formStatus","err",px.formFill); return; }
+  if(!validEmail(email)){ setStatus("formStatus","err",px.formInvalidEmail); return; }
+  var btn = el("formSubmitBtn"), label = btn.textContent;
+  btn.disabled = true; btn.textContent = px.formSending;
+  sendMail({
+    name:name, email:email,
+    message:"【プレビュー内サンプルフォームからのお問い合わせ】\n業種サンプル：" + indLabel(state.industry) +
+      "（店名案：" + shopName() + "）\n\n" + message,
+    _subject:"お問い合わせ（カスタマイザーのサンプルフォームから）",
+    _captcha:"false", _template:"table", _honey:el("formHoney").value
+  }).then(function(){
+    setStatus("formStatus","ok",px.formSentOk);
+    el("formMessage").value = "";
+    showToast(px.formSentOk);
+  }).catch(function(){
+    setStatus("formStatus","err",px.formSentErr);
+  }).then(function(){
+    btn.disabled = false; btn.textContent = label;
+  });
 });
 document.querySelectorAll("[data-contact-cta]").forEach(function(b){ b.addEventListener("click", openModal); });
 el("closeBtn").addEventListener("click", closeModal);
